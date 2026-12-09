@@ -27,16 +27,7 @@
                 <td><%= task.title %></td>
 
                 <td>
-                  <% status_class = case task.status
-                     when "pending" then "badge-warning"
-                     when "in_progress" then "badge-primary"
-                     when "completed" then "badge-success"
-                     else "badge-secondary"
-                     end %>
-
-                  <span class="badge <%= status_class %>">
-                    <%= task.status.humanize %>
-                  </span>
+                  <%= render "tasks/status_badge", task: task %>
                 </td>
 
                 <td><%= task.due_date || "Not set" %></td>

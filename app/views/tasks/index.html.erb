@@ -31,16 +31,7 @@
                   </td>
 
                   <td class="align-middle">
-                    <% status_class = case task.status
-                       when "pending" then "badge-warning"
-                       when "in_progress" then "badge-primary"
-                       when "completed" then "badge-success"
-                       else "badge-secondary"
-                       end %>
-
-                    <span class="badge <%= status_class %> p-2">
-                      <%= task.status.humanize %>
-                    </span>
+                    <%= render "tasks/status_badge", task: task %>
                   </td>
 
                   <td class="align-middle">
