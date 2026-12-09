@@ -1,19 +1,6 @@
 <%= form_with model: @task, local: true do |form| %>
 
-  <% if @task.errors.any? %>
-    <div class="alert alert-danger" role="alert">
-      <h6 class="alert-heading mb-2">
-        <%= pluralize(@task.errors.count, "error") %>
-        prevented this task from being saved:
-      </h6>
-
-      <ul class="mb-0 pl-3">
-        <% @task.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+  <%= render "shared/error_messages", object: @task %>
 
   <div class="form-group">
     <%= form.label :title %>

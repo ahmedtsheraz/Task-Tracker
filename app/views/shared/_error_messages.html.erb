@@ -1,0 +1,15 @@
+<%# locals: object (an ActiveRecord model that may have validation errors) %>
+<% if object.errors.any? %>
+  <div class="alert alert-danger" role="alert">
+    <h6 class="alert-heading mb-2">
+      <%= pluralize(object.errors.count, "error") %>
+      prevented this <%= object.class.model_name.human.downcase %> from being saved:
+    </h6>
+
+    <ul class="mb-0 pl-3">
+      <% object.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

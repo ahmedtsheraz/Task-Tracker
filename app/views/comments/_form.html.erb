@@ -1,20 +1,7 @@
 <%# locals: task, comment, submit_label; optional: rows (default 3), submit_class %>
 <%= form_with model: [task, comment], local: true do |form| %>
 
-  <% if comment.errors.any? %>
-    <div class="alert alert-danger" role="alert">
-      <h6 class="alert-heading mb-2">
-        <%= pluralize(comment.errors.count, "error") %>
-        prevented this comment from being saved:
-      </h6>
-
-      <ul class="mb-0 pl-3">
-        <% comment.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+  <%= render "shared/error_messages", object: comment %>
 
   <div class="form-group">
     <%= form.label :body %>
