@@ -1,17 +1,5 @@
 <%= form_with model: @user, local: true do |form| %>
-  <% if @user.errors.any? %>
-    <div class="alert alert-danger">
-      <h6 class="alert-heading">
-        <%= pluralize(@user.errors.count, "error") %> prevented this user from being saved:
-      </h6>
-
-      <ul class="mb-0">
-        <% @user.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+  <%= render "shared/error_messages", object: @user %>
 
   <div class="form-group">
     <%= form.label :name %>
