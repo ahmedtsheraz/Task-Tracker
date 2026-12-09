@@ -14,5 +14,15 @@
   <td class="align-middle">
     <%= link_to "Show", task_path(task),
                 class: "btn btn-outline-primary btn-sm" %>
+
+    <% if local_assigns[:show_owner_actions] %>
+      <%= link_to "Edit", edit_task_path(task),
+                  class: "btn btn-warning btn-sm" %>
+
+      <%= link_to "Delete", task_path(task),
+                  method: :delete,
+                  data: { confirm: "Are you sure you want to delete this task?" },
+                  class: "btn btn-danger btn-sm" %>
+    <% end %>
   </td>
 </tr>
