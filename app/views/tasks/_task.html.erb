@@ -1,0 +1,18 @@
+<tr>
+  <td class="align-middle">
+    <%= task.title %>
+  </td>
+
+  <td class="align-middle">
+    <%= render "tasks/status_badge", task: task %>
+  </td>
+
+  <td class="align-middle">
+    <%= task.due_date || "Not set" %>
+  </td>
+
+  <td class="align-middle">
+    <%= link_to "Show", task_path(task),
+                class: "btn btn-outline-primary btn-sm" %>
+  </td>
+</tr>
