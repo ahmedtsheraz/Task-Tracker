@@ -64,29 +64,8 @@
 
       <h4 class="mb-3">Add a Comment</h4>
 
-      <%= form_with model: [@task, @comment], local: true do |form| %>
-
-        <% if @comment.errors.any? %>
-          <div class="alert alert-danger" role="alert">
-            <ul class="mb-0 pl-3">
-              <% @comment.errors.full_messages.each do |message| %>
-                <li><%= message %></li>
-              <% end %>
-            </ul>
-          </div>
-        <% end %>
-
-        <div class="form-group">
-          <%= form.label :body %>
-          <%= form.text_area :body, rows: 3,
-                             class: "form-control",
-                             placeholder: "Write your comment..." %>
-        </div>
-
-        <%= form.submit "Add Comment",
-                        class: "btn btn-warning" %>
-
-      <% end %>
+      <%= render "comments/form", task: @task, comment: @comment,
+                 submit_label: "Add Comment" %>
 
     </div>
   </div>
