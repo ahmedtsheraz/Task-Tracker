@@ -63,4 +63,104 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
   end
+
+  # --- _comment partial (rendered on the task page) ---
+
+  test "task page renders each comment through the comment partial" do
+    task = tasks(:rails_task)
+
+    get task_url(task)
+
+    assert_response :success
+    assert_select "div.border.rounded", count: task.comments.count
+    assert_select "div.border.rounded strong", text: users(:ali).name
+    assert_select "div.border.rounded p", text: comments(:first_comment).body
+    assert_select "div.border.rounded p", text: comments(:second_comment).body
+  end
+
+  test "each rendered comment links to its own nested edit and delete urls" do
+    task = tasks(:rails_task)
+    comment = comments(:first_comment)
+
+    get task_url(task)
+
+    assert_select "a[href=?]", edit_task_comment_path(task, comment), text: "Edit"
+    assert_select "a[href=?][data-method=delete][data-confirm]",
+                  task_comment_path(task, comment), text: "Delete"
+  end
+
+  test "task page does not list the blank comment built for the form" do
+    task = tasks(:rails_task)
+
+    get task_url(task)
+
+    assert_select "div.border.rounded", count: 2
+  end
+
+  test "task page shows empty message when task has no comments" do
+    get task_url(tasks(:blog_task))
+
+    assert_response :success
+    assert_select "div.border.rounded", count: 0
+    assert_select "p.text-muted", text: "No comments yet. Be the first to comment!"
+  end
+
+  # --- _form partial (new comment on task page, edit page) ---
+
+  test "task page renders the shared form for a new comment" do
+    task = tasks(:rails_task)
+
+    get task_url(task)
+
+    assert_select "form[action=?][method=post]", task_comments_path(task) do
+      assert_select "textarea[name=?][rows=3]", "comment[body]"
+      assert_select "input[type=submit][value=?]", "Add Comment"
+      assert_select "input[type=submit].btn-block", count: 0
+    end
+  end
+
+  test "edit page renders the shared form with its own options" do
+    comment = comments(:first_comment)
+    task = comment.task
+
+    get edit_task_comment_url(task, comment)
+
+    assert_select "form[action=?]", task_comment_path(task, comment) do
+      assert_select "input[name=_method][value=patch]"
+      assert_select "textarea[name=?][rows=4]", "comment[body]", text: /#{comment.body}/
+      assert_select "input[type=submit][value=?].btn-block", "Update Comment"
+    end
+  end
+
+  test "failed create re-renders the task page with the form errors" do
+    task = tasks(:rails_task)
+
+    post task_comments_url(task), params: { comment: { body: "" } }
+
+    assert_response :success
+    assert_select "div.alert-danger" do
+      assert_select "h6", text: /1 error\s+prevented this comment from being saved/
+      assert_select "li", text: "Body can't be blank"
+    end
+    assert_select "form[action=?]", task_comments_path(task)
+    assert_select "input[type=submit][value=?]", "Add Comment"
+  end
+
+  test "failed update re-renders the edit form with errors" do
+    comment = comments(:first_comment)
+    task = comment.task
+
+    patch task_comment_url(task, comment), params: { comment: { body: "" } }
+
+    assert_response :success
+    assert_equal "Great work on this task!", comment.reload.body
+    assert_select "div.alert-danger li", text: "Body can't be blank"
+    assert_select "input[type=submit][value=?].btn-block", "Update Comment"
+  end
+
+  test "no error box is shown on a fresh form" do
+    get task_url(tasks(:rails_task))
+
+    assert_select "div.alert-danger", count: 0
+  end
 end
