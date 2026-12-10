@@ -71,4 +71,80 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal users(:ahmed), Task.last.user
   end
+
+  # --- _status_badge partial ---
+
+  test "index renders a badge for each status with the right colour" do
+    ahmed = users(:ahmed)
+    ahmed.tasks.create!(title: "Done task", status: "completed")
+
+    get tasks_url
+
+    assert_select "span.badge.badge-primary.p-2", text: "In progress"
+    assert_select "span.badge.badge-warning.p-2", text: "Pending"
+    assert_select "span.badge.badge-success.p-2", text: "Completed"
+  end
+
+  test "badge falls back to a neutral colour for an unknown status" do
+    task = tasks(:rails_task)
+    task.update_column(:status, "archived")
+
+    get task_url(task)
+
+    assert_select "span.badge.badge-secondary", text: "Archived"
+  end
+
+  test "show page renders the badge for the task status" do
+    get task_url(tasks(:rails_task))
+
+    assert_select "h2", text: tasks(:rails_task).title
+    assert_select "span.badge.badge-primary.p-2", text: "In progress", count: 1
+  end
+
+  # --- _task partial (index rows) ---
+
+  test "index renders one row per task through the task partial" do
+    get tasks_url
+
+    assert_select "tbody tr", count: Task.count
+    assert_select "tbody td", text: tasks(:rails_task).title
+    assert_select "tbody td", text: tasks(:blog_task).title
+    assert_select "tbody a[href=?]", task_path(tasks(:rails_task)), text: "Show"
+  end
+
+  test "index rows show the due date, or Not set when missing" do
+    users(:ahmed).tasks.create!(title: "No due date task", status: "pending", due_date: nil)
+
+    get tasks_url
+
+    assert_select "tbody td", text: tasks(:rails_task).due_date.to_s
+    assert_select "tbody td", text: "Not set", count: 1
+  end
+
+  test "index rows do not show edit or delete actions" do
+    get tasks_url
+
+    assert_select "tbody a", text: "Edit", count: 0
+    assert_select "tbody a", text: "Delete", count: 0
+  end
+
+  # --- _empty partial (render fallback) ---
+
+  test "index shows the empty-state row when there are no tasks" do
+    Task.destroy_all
+
+    get tasks_url
+
+    assert_response :success
+    assert_select "tbody tr", count: 1
+    assert_select "tbody td[colspan=?]", "4",
+                  text: "No tasks found. Create your first task!"
+  end
+
+  test "index does not show the empty-state row when tasks exist" do
+    get tasks_url
+
+    assert_select "td[colspan]", count: 0
+    assert_select "tbody", text: /No tasks found/, count: 0
+  end
 end
