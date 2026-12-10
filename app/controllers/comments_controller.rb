@@ -15,12 +15,12 @@ class CommentsController < ApplicationController
 
   def edit
     @task = Task.find(params[:task_id])
-    @comment = @task.comments.find(params[:id])
+    @comment = @task.comments.where(user: current_user).find(params[:id])
   end
 
   def update
     @task = Task.find(params[:task_id])
-    @comment = @task.comments.find(params[:id])
+    @comment = @task.comments.where(user: current_user).find(params[:id])
 
     if @comment.update(comment_params)
       redirect_to @task
@@ -31,7 +31,7 @@ class CommentsController < ApplicationController
 
   def destroy
     @task = Task.find(params[:task_id])
-    @comment = @task.comments.find(params[:id])
+    @comment = @task.comments.where(user: current_user).find(params[:id])
     @comment.destroy
 
     redirect_to @task
