@@ -61,7 +61,7 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    assert_response :success
+    assert_response :unprocessable_entity
   end
 
   # --- _comment partial (rendered on the task page) ---
@@ -137,7 +137,7 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
 
     post task_comments_url(task), params: { comment: { body: "" } }
 
-    assert_response :success
+    assert_response :unprocessable_entity
     assert_select "div.alert-danger" do
       assert_select "h6", text: /1 error\s+prevented this comment from being saved/
       assert_select "li", text: "Body can't be blank"
@@ -152,7 +152,7 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
 
     patch task_comment_url(task, comment), params: { comment: { body: "" } }
 
-    assert_response :success
+    assert_response :unprocessable_entity
     assert_equal "Great work on this task!", comment.reload.body
     assert_select "div.alert-danger li", text: "Body can't be blank"
     assert_select "input[type=submit][value=?].btn-block", "Update Comment"

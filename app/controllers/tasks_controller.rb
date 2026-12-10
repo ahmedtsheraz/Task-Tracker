@@ -18,13 +18,12 @@ class TasksController < ApplicationController
 
   def create
     @task = Task.new(task_params)
-    # @task.user = User.first
     @task.user = current_user
 
     if @task.save
       redirect_to @task
     else
-      render :new
+      render :new, status: :unprocessable_entity
     end
   end
 
@@ -38,7 +37,7 @@ class TasksController < ApplicationController
     if @task.update(task_params)
       redirect_to @task
     else
-      render :edit
+      render :edit, status: :unprocessable_entity
     end
   end
 
