@@ -1,0 +1,10 @@
+<% { notice: "alert-success", alert: "alert-danger" }.each do |type, css_class| %>
+  <% if flash[type].present? %>
+    <div class="alert <%= css_class %> alert-dismissible fade show" role="alert">
+      <%= flash[type] %>
+      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  <% end %>
+<% end %>
