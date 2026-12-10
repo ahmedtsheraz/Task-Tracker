@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>TaskTracker</title>
+    <title><% if content_for?(:title) %><%= yield :title %> | <% end %>TaskTracker</title>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
