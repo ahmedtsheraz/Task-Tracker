@@ -79,7 +79,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
       post tasks_url, params: { task: { title: "", status: "pending" } }
     end
 
-    assert_response :success
+    assert_response :unprocessable_entity
     assert_select "div.alert-danger" do
       assert_select "h6", text: /1 error\s+prevented this task from being saved/
       assert_select "li", text: "Title can't be blank"
@@ -92,7 +92,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
     patch task_url(task), params: { task: { title: "", status: "bogus" } }
 
-    assert_response :success
+    assert_response :unprocessable_entity
     assert_equal "Learn Rails testing", task.reload.title
     assert_select "div.alert-danger" do
       assert_select "h6", text: /2 errors\s+prevented this task from being saved/

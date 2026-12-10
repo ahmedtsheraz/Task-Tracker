@@ -10,7 +10,7 @@ class CommentsController < ApplicationController
     else
       @comments = @task.comments.where.not(id: nil).includes(:user).to_a
       # @users = User.all
-      render "tasks/show"
+      render "tasks/show", status: :unprocessable_entity
     end
   end
 
@@ -26,7 +26,7 @@ class CommentsController < ApplicationController
     if @comment.update(comment_params)
       redirect_to @task
     else
-      render :edit
+      render :edit, status: :unprocessable_entity
     end
   end
 

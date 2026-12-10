@@ -44,7 +44,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     patch user_url(user), params: { user: { name: "", email: user.email } }
 
-    assert_response :success
+    assert_response :unprocessable_entity
     assert_equal "ahmed sheraz", user.reload.name
     assert_select "div.alert-danger[role=alert]" do
       assert_select "h6", text: /1 error\s+prevented this user from being saved/
