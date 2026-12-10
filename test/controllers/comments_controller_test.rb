@@ -21,7 +21,7 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should get edit" do
-    comment = comments(:first_comment)
+    comment = comments(:second_comment)
     task = comment.task
 
     get edit_task_comment_url(task, comment)
@@ -30,7 +30,7 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update comment" do
-    comment = comments(:first_comment)
+    comment = comments(:second_comment)
     task = comment.task
 
     patch task_comment_url(task, comment), params: {
@@ -42,7 +42,7 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should destroy comment" do
-    comment = comments(:first_comment)
+    comment = comments(:second_comment)
     task = comment.task
 
     assert_difference "Comment.count", -1 do
@@ -80,7 +80,7 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
 
   test "each rendered comment links to its own nested edit and delete urls" do
     task = tasks(:rails_task)
-    comment = comments(:first_comment)
+    comment = comments(:second_comment)
 
     get task_url(task)
 
@@ -120,7 +120,7 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "edit page renders the shared form with its own options" do
-    comment = comments(:first_comment)
+    comment = comments(:second_comment)
     task = comment.task
 
     get edit_task_comment_url(task, comment)
@@ -147,13 +147,13 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "failed update re-renders the edit form with errors" do
-    comment = comments(:first_comment)
+    comment = comments(:second_comment)
     task = comment.task
 
     patch task_comment_url(task, comment), params: { comment: { body: "" } }
 
     assert_response :unprocessable_entity
-    assert_equal "Great work on this task!", comment.reload.body
+    assert_equal "I am also practicing Rails testing.", comment.reload.body
     assert_select "div.alert-danger li", text: "Body can't be blank"
     assert_select "input[type=submit][value=?].btn-block", "Update Comment"
   end
@@ -162,5 +162,48 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
     get task_url(tasks(:rails_task))
 
     assert_select "div.alert-danger", count: 0
+  end
+
+  # --- ownership: only the author may change a comment ---
+
+  test "edit and delete buttons are hidden on other users' comments" do
+    task = tasks(:rails_task)
+    other = comments(:first_comment)
+
+    get task_url(task)
+
+    assert_select "div.border.rounded p", text: other.body
+    assert_select "a[href=?]", edit_task_comment_path(task, other), count: 0
+    assert_select "a[href=?]", task_comment_path(task, other), count: 0
+  end
+
+  test "owning the task does not give control over another user's comment" do
+    comment = comments(:first_comment)
+    assert_equal users(:ahmed), comment.task.user
+
+    assert_no_difference "Comment.count" do
+      assert_raises(ActiveRecord::RecordNotFound) do
+        delete task_comment_url(comment.task, comment)
+      end
+    end
+  end
+
+  test "cannot open the edit page of another user's comment" do
+    comment = comments(:first_comment)
+
+    assert_raises(ActiveRecord::RecordNotFound) do
+      get edit_task_comment_url(comment.task, comment)
+    end
+  end
+
+  test "cannot update another user's comment" do
+    comment = comments(:first_comment)
+
+    assert_raises(ActiveRecord::RecordNotFound) do
+      patch task_comment_url(comment.task, comment),
+            params: { comment: { body: "Hijacked" } }
+    end
+
+    assert_equal "Great work on this task!", comment.reload.body
   end
 end

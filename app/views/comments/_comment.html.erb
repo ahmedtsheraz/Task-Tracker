@@ -3,17 +3,19 @@
 
     <strong><%= comment.user.name %></strong>
 
-    <div>
-      <%= link_to "Edit",
-                  edit_task_comment_path(task, comment),
-                  class: "btn btn-warning btn-sm" %>
+    <% if comment.user == current_user %>
+      <div>
+        <%= link_to "Edit",
+                    edit_task_comment_path(task, comment),
+                    class: "btn btn-warning btn-sm" %>
 
-      <%= link_to "Delete",
-                  task_comment_path(task, comment),
-                  method: :delete,
-                  data: { confirm: "Are you sure?" },
-                  class: "btn btn-danger btn-sm" %>
-    </div>
+        <%= link_to "Delete",
+                    task_comment_path(task, comment),
+                    method: :delete,
+                    data: { confirm: "Are you sure?" },
+                    class: "btn btn-danger btn-sm" %>
+      </div>
+    <% end %>
 
   </div>
 
