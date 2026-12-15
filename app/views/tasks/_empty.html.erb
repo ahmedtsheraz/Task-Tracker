@@ -1,5 +1,9 @@
 <tr>
   <td colspan="4" class="text-center text-muted py-4">
-    No tasks found. Create your first task!
+    <% if local_assigns[:filtered] %>
+      No tasks match your search.
+    <% else %>
+      No tasks found. Create your first task!
+    <% end %>
   </td>
 </tr>

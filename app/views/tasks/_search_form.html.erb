@@ -1,0 +1,20 @@
+<%# locals: filtered (true when a query or status is applied) %>
+<%= form_with url: tasks_path, method: :get, local: true,
+              html: { class: "form-inline mb-4" } do |form| %>
+  <%= form.search_field :query, value: params[:query],
+                        class: "form-control mr-2",
+                        placeholder: "Search by title",
+                        "aria-label": "Search by title" %>
+
+  <%= form.select :status,
+                  options_for_select(Task::STATUSES.map { |status| [status.titleize, status] },
+                                     params[:status]),
+                  { include_blank: "All statuses" },
+                  class: "form-control mr-2", "aria-label": "Filter by status" %>
+
+  <%= form.submit "Search", name: nil, class: "btn btn-warning" %>
+
+  <% if filtered %>
+    <%= link_to "Clear", tasks_path, class: "btn btn-link" %>
+  <% end %>
+<% end %>

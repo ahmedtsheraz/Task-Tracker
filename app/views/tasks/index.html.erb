@@ -7,6 +7,10 @@
                 class: "btn btn-warning" %>
   </div>
 
+  <% filtered = params[:query].present? || params[:status].present? %>
+
+  <%= render "tasks/search_form", filtered: filtered %>
+
   <div class="card shadow-sm">
     <div class="card-body">
 
@@ -23,7 +27,7 @@
           </thead>
 
           <tbody>
-            <%= render(@tasks) || render("tasks/empty") %>
+            <%= render(@tasks) || render("tasks/empty", filtered: filtered) %>
           </tbody>
 
         </table>
