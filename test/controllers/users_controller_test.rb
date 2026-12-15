@@ -39,12 +39,12 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody td", text: tasks(:blog_task).title, count: 0
   end
 
-  test "my tasks rows include show, edit and delete actions" do
+  test "my tasks rows link the title and include edit and delete actions" do
     task = tasks(:rails_task)
 
     get tasks_user_url(users(:ahmed))
 
-    assert_select "tbody a[href=?]", task_path(task), text: "Show"
+    assert_select "tbody a[href=?]", task_path(task), text: task.title
     assert_select "tbody a[href=?]", edit_task_path(task), text: "Edit"
     assert_select "tbody a[href=?][data-method=delete][data-confirm]",
                   task_path(task), text: "Delete"
@@ -77,5 +77,12 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "table", count: 0
     assert_select "a[href=?]", new_task_path, text: "Create New Task"
+  end
+
+  test "my tasks has no separate show button" do
+    get tasks_user_url(users(:ahmed))
+
+    assert_select "tbody a", text: "Show", count: 0
+    assert_select "thead th", text: "Actions", count: 1
   end
 end

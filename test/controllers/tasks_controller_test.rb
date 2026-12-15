@@ -109,7 +109,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", count: Task.count
     assert_select "tbody td", text: tasks(:rails_task).title
     assert_select "tbody td", text: tasks(:blog_task).title
-    assert_select "tbody a[href=?]", task_path(tasks(:rails_task)), text: "Show"
+    assert_select "tbody a[href=?]", task_path(tasks(:rails_task)), text: tasks(:rails_task).title
   end
 
   test "index rows show the due date, or Not set when missing" do
@@ -137,7 +137,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "tbody tr", count: 1
-    assert_select "tbody td[colspan=?]", "4",
+    assert_select "tbody td[colspan=?]", "3",
                   text: "No tasks found. Create your first task!"
   end
 
@@ -233,5 +233,17 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     get tasks_url
 
     assert_select "tbody td[colspan]", text: "No tasks found. Create your first task!"
+  end
+
+  # --- title link replaces the Show button ---
+
+  test "index title links to the task and there is no actions column" do
+    get tasks_url
+
+    assert_select "thead th", count: 3
+    assert_select "thead th", text: "Actions", count: 0
+    assert_select "tbody a", text: "Show", count: 0
+    assert_select "tbody tr:first-child td:first-child a[href=?]",
+                  task_path(Task.first), text: Task.first.title
   end
 end
