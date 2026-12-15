@@ -1,4 +1,16 @@
 module TasksHelper
+  def sort_link(label, column, sort, direction)
+    active = sort == column
+    next_direction = active && direction == "asc" ? "desc" : "asc"
+    arrow = active ? content_tag(:span, direction == "asc" ? " ▲" : " ▼", "aria-hidden": "true") : "".html_safe
+
+    link_to tasks_path(query: params[:query].presence, status: params[:status].presence,
+                       sort: column, direction: next_direction),
+            class: "text-reset" do
+      safe_join([label, arrow])
+    end
+  end
+
   def owner_label(user)
     avatar = content_tag(:span, user.name.first.to_s.upcase, class: "avatar-sm mr-2")
 

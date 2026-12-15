@@ -47,4 +47,32 @@ class TasksHelperTest < ActionView::TestCase
 
     assert_includes html, "&lt;b&gt;x&lt;/b&gt;"
   end
+
+  test "sort link asks for ascending when the column is not sorted" do
+    html = Nokogiri::HTML.fragment(sort_link("Title", "title", nil, "asc"))
+
+    assert_equal tasks_path(sort: "title", direction: "asc"), html.at_css("a")["href"]
+    assert_equal "Title", html.text.strip
+  end
+
+  test "sort link flips to descending and shows an up arrow when ascending" do
+    html = Nokogiri::HTML.fragment(sort_link("Title", "title", "title", "asc"))
+
+    assert_equal tasks_path(sort: "title", direction: "desc"), html.at_css("a")["href"]
+    assert_includes html.text, "▲"
+  end
+
+  test "sort link flips back to ascending and shows a down arrow when descending" do
+    html = Nokogiri::HTML.fragment(sort_link("Title", "title", "title", "desc"))
+
+    assert_equal tasks_path(sort: "title", direction: "asc"), html.at_css("a")["href"]
+    assert_includes html.text, "▼"
+  end
+
+  test "a different sorted column shows no arrow" do
+    html = Nokogiri::HTML.fragment(sort_link("Status", "status", "title", "asc"))
+
+    assert_not_includes html.text, "▲"
+    assert_not_includes html.text, "▼"
+  end
 end

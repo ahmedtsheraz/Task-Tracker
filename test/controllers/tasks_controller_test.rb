@@ -425,4 +425,64 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody td script", count: 0
     assert_includes response.body, "&lt;script&gt;alert(1)&lt;/script&gt;"
   end
+
+  # --- sortable columns ---
+
+  def listed_titles
+    css_select("tbody tr td:first-child a").map(&:text)
+  end
+
+  test "index sorts by title ascending and descending" do
+    get tasks_url, params: { sort: "title", direction: "asc" }
+    assert_equal [tasks(:blog_task).title, tasks(:rails_task).title], listed_titles
+
+    get tasks_url, params: { sort: "title", direction: "desc" }
+    assert_equal [tasks(:rails_task).title, tasks(:blog_task).title], listed_titles
+  end
+
+  test "index sorts by due date" do
+    get tasks_url, params: { sort: "due_date", direction: "desc" }
+
+    assert_equal [tasks(:blog_task).title, tasks(:rails_task).title], listed_titles
+  end
+
+  test "index ignores an unknown sort column" do
+    get tasks_url, params: { sort: "id; DROP TABLE tasks", direction: "desc" }
+
+    assert_response :success
+    assert_select "tbody tr", count: Task.count
+    assert_select "th[aria-sort=ascending], th[aria-sort=descending]", count: 0
+  end
+
+  test "sortable headers link to the next direction and mark the active one" do
+    get tasks_url, params: { sort: "title", direction: "asc" }
+
+    assert_select "th[aria-sort=ascending] a[href=?]", tasks_path(sort: "title", direction: "desc")
+    assert_select "th[aria-sort=none] a[href=?]", tasks_path(sort: "status", direction: "asc")
+    assert_select "th[aria-sort=none] a[href=?]", tasks_path(sort: "due_date", direction: "asc")
+    assert_select "th", text: "Owner"
+    assert_select "th a", text: "Owner", count: 0
+  end
+
+  test "sort links keep the search query and status" do
+    get tasks_url, params: { query: "rails", status: "in_progress" }
+
+    assert_select "th a[href=?]",
+                  tasks_path(query: "rails", status: "in_progress", sort: "title", direction: "asc")
+  end
+
+  test "search form and status tabs keep the active sort" do
+    get tasks_url, params: { sort: "title", direction: "desc" }
+
+    assert_select "form input[type=hidden][name=sort][value=title]"
+    assert_select "form input[type=hidden][name=direction][value=desc]"
+    assert_select "ul.nav-pills a[href=?]", tasks_path(status: "pending", sort: "title", direction: "desc")
+  end
+
+  test "search form has no sort fields when not sorting" do
+    get tasks_url
+
+    assert_select "form input[name=sort]", count: 0
+    assert_select "form input[name=direction]", count: 0
+  end
 end

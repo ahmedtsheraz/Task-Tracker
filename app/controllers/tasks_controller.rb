@@ -4,7 +4,9 @@ class TasksController < ApplicationController
   def index
     @status = params[:status] if Task::STATUSES.include?(params[:status])
     @status_counts = Task.search(params[:query]).group(:status).count
-    @tasks = Task.search(params[:query]).with_status(@status).includes(:user)
+    @sort = params[:sort] if Task::SORTABLE_COLUMNS.include?(params[:sort])
+    @direction = params[:direction] == "desc" ? "desc" : "asc"
+    @tasks = Task.search(params[:query]).with_status(@status).sorted_by(@sort, @direction).includes(:user)
   end
 
   def show

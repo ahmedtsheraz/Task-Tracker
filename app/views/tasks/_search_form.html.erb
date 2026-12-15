@@ -1,4 +1,4 @@
-<%# locals: filtered (true when a query or status is applied), status (the active status or nil) %>
+<%# locals: filtered (true when a query or status is applied), status (the active status or nil), sort and direction (the active sort or nil) %>
 <%= form_with url: tasks_path, method: :get, local: true,
               html: { class: "form-inline" } do |form| %>
   <%= form.search_field :query, value: params[:query],
@@ -7,6 +7,8 @@
                         "aria-label": "Search by title" %>
 
   <%= form.hidden_field :status, value: status if status %>
+  <%= form.hidden_field :sort, value: sort if sort %>
+  <%= form.hidden_field :direction, value: direction if sort %>
 
   <%= form.submit "Search", name: nil, class: "btn btn-warning" %>
 

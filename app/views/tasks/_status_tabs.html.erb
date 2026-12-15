@@ -1,11 +1,11 @@
-<%# locals: counts (status => number of tasks matching the search), status (the active status or nil) %>
+<%# locals: counts (status => number of tasks matching the search), status (the active status or nil), sort and direction (the active sort or nil) %>
 <% tabs = [[nil, "All", counts.values.sum]] +
           Task::STATUSES.map { |name| [name, name.titleize, counts.fetch(name, 0)] } %>
 
 <ul class="nav nav-pills mt-3">
   <% tabs.each do |name, label, count| %>
     <li class="nav-item">
-      <%= link_to tasks_path(query: params[:query].presence, status: name),
+      <%= link_to tasks_path(query: params[:query].presence, status: name, sort: sort, direction: (direction if sort)),
                   class: "nav-link py-1 #{'active' if name == status}",
                   "aria-current": (name == status ? "page" : nil) do %>
         <%= label %> <span class="badge badge-light ml-1"><%= count %></span>
