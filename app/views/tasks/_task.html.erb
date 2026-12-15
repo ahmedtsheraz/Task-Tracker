@@ -8,7 +8,7 @@
   </td>
 
   <td class="align-middle">
-    <%= task.due_date || "Not set" %>
+    <%= due_date_label(task) %>
   </td>
 
   <% if local_assigns[:show_owner_actions] %>

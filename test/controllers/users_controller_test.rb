@@ -85,4 +85,12 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody a", text: "Show", count: 0
     assert_select "thead th", text: "Actions", count: 1
   end
+
+  test "my tasks shows overdue dates in red" do
+    travel_to Date.new(2026, 12, 15) do
+      get tasks_user_url(users(:ahmed))
+    end
+
+    assert_select "tbody td span.text-danger", text: "20 Nov 2026"
+  end
 end
