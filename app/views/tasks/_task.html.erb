@@ -3,6 +3,12 @@
     <%= link_to task.title, task_path(task), class: "font-weight-bold text-dark" %>
   </td>
 
+  <% if local_assigns[:show_owner] %>
+    <td class="align-middle">
+      <%= owner_label(task.user) %>
+    </td>
+  <% end %>
+
   <td class="align-middle">
     <%= render "tasks/status_badge", task: task %>
   </td>
