@@ -137,7 +137,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "tbody tr", count: 1
-    assert_select "tbody td[colspan=?]", "3",
+    assert_select "tbody td[colspan=?]", "4",
                   text: "No tasks found. Create your first task!"
   end
 
@@ -240,7 +240,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
   test "index title links to the task and there is no actions column" do
     get tasks_url
 
-    assert_select "thead th", count: 3
+    assert_select "thead th", count: 4
     assert_select "thead th", text: "Actions", count: 0
     assert_select "tbody a", text: "Show", count: 0
     assert_select "tbody tr:first-child td:first-child a[href=?]",
@@ -308,5 +308,30 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     get tasks_url, params: { query: "zzz-no-such-task" }
 
     assert_select "div.card-footer", count: 0
+  end
+
+  # --- owner column ---
+
+  test "index shows the owner of each task with an initial" do
+    get tasks_url
+
+    assert_select "thead th", text: "Owner"
+    assert_select "tbody td span.avatar-sm", text: "A"
+    assert_select "tbody td", text: /#{users(:ali).name}/
+    assert_select "tbody td", text: /#{users(:ahmed).name}/
+  end
+
+  test "index loads task owners without a query per task" do
+    8.times { |i| users(:ali).tasks.create!(title: "Extra #{i}", status: "pending") }
+    user_selects = 0
+    counter = lambda do |*, payload|
+      user_selects += 1 if payload[:sql] =~ /\ASELECT .* FROM "users"/ && payload[:name] != "SCHEMA"
+    end
+
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
+      get tasks_url
+    end
+
+    assert_operator user_selects, :<=, 2
   end
 end

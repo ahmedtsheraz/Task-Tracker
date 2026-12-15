@@ -93,4 +93,11 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "tbody td span.text-danger", text: "20 Nov 2026"
   end
+
+  test "my tasks has no owner column" do
+    get tasks_user_url(users(:ahmed))
+
+    assert_select "thead th", text: "Owner", count: 0
+    assert_select "span.avatar-sm", count: 0
+  end
 end

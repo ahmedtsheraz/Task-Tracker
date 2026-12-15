@@ -22,13 +22,15 @@
           <thead>
             <tr>
               <th>Title</th>
+              <th>Owner</th>
               <th>Status</th>
               <th>Due Date</th>
             </tr>
           </thead>
 
           <tbody>
-            <%= render(@tasks) || render("tasks/empty", filtered: filtered) %>
+            <%= render(partial: "tasks/task", collection: @tasks, locals: { show_owner: true }) ||
+                render("tasks/empty", filtered: filtered) %>
           </tbody>
 
         </table>

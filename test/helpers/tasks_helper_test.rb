@@ -34,4 +34,17 @@ class TasksHelperTest < ActionView::TestCase
 
     assert_equal "Not set", html.at_css("span.text-muted").text
   end
+
+  test "owner label shows the first initial in a circle and the full name" do
+    html = Nokogiri::HTML.fragment(owner_label(User.new(name: "ahmed sheraz")))
+
+    assert_equal "A", html.at_css("span.avatar-sm").text
+    assert_equal "Aahmed sheraz", html.text
+  end
+
+  test "owner label escapes the name" do
+    html = owner_label(User.new(name: "<b>x</b>"))
+
+    assert_includes html, "&lt;b&gt;x&lt;/b&gt;"
+  end
 end
