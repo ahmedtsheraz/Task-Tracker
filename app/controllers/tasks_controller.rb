@@ -2,7 +2,9 @@ class TasksController < ApplicationController
   before_action :authenticate_user!
   
   def index
-    @tasks = Task.search(params[:query]).with_status(params[:status]).includes(:user)
+    @status = params[:status] if Task::STATUSES.include?(params[:status])
+    @status_counts = Task.search(params[:query]).group(:status).count
+    @tasks = Task.search(params[:query]).with_status(@status).includes(:user)
   end
 
   def show

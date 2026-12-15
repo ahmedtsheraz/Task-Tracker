@@ -195,22 +195,22 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
   # --- search form ---
 
-  test "index renders a GET search form with query and status fields" do
+  test "index renders a GET search form with a query field" do
     get tasks_url
 
     assert_select "form[action=?][method=get]", tasks_path do
       assert_select "input[type=search][name=query]"
-      assert_select "select[name=status] option", count: Task::STATUSES.size + 1
-      assert_select "select[name=status] option[value='']", text: "All statuses"
+      assert_select "select", count: 0
+      assert_select "input[name=status]", count: 0
       assert_select "input[type=submit][value=Search]"
     end
   end
 
-  test "search form keeps the submitted values" do
+  test "search form keeps the query and the active status" do
     get tasks_url, params: { query: "rails", status: "in_progress" }
 
     assert_select "input[name=query][value=rails]"
-    assert_select "select[name=status] option[selected][value=in_progress]"
+    assert_select "input[type=hidden][name=status][value=in_progress]"
   end
 
   test "clear link only appears while filtering" do
@@ -333,5 +333,61 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_operator user_selects, :<=, 2
+  end
+
+  # --- status tabs ---
+
+  test "index shows a tab per status with its count" do
+    get tasks_url
+
+    assert_select "ul.nav-pills li", count: Task::STATUSES.size + 1
+    assert_select "ul.nav-pills a", text: /All\s+#{Task.count}/
+    assert_select "ul.nav-pills a", text: /In Progress\s+1/
+    assert_select "ul.nav-pills a", text: /Pending\s+1/
+    assert_select "ul.nav-pills a", text: /Completed\s+0/
+  end
+
+  test "the All tab is active without a status" do
+    get tasks_url
+
+    assert_select "ul.nav-pills a.active", count: 1
+    assert_select "ul.nav-pills a.active[aria-current=page]", text: /All/
+  end
+
+  test "the chosen status tab is active and filters the list" do
+    get tasks_url, params: { status: "pending" }
+
+    assert_select "ul.nav-pills a.active", text: /Pending/, count: 1
+    assert_select "tbody tr", count: 1
+    assert_select "tbody td", text: tasks(:blog_task).title
+  end
+
+  test "an unknown status leaves the All tab active" do
+    get tasks_url, params: { status: "bogus" }
+
+    assert_select "ul.nav-pills a.active", text: /All/, count: 1
+    assert_select "tbody tr", count: Task.count
+  end
+
+  test "tab links keep the search query" do
+    get tasks_url, params: { query: "rails" }
+
+    assert_select "ul.nav-pills a[href=?]", tasks_path(query: "rails", status: "pending")
+    assert_select "ul.nav-pills a[href=?]", tasks_path(query: "rails")
+  end
+
+  test "tab counts follow the search query" do
+    get tasks_url, params: { query: "rails" }
+
+    assert_select "ul.nav-pills a", text: /All\s+1/
+    assert_select "ul.nav-pills a", text: /Pending\s+0/
+    assert_select "ul.nav-pills a", text: /In Progress\s+1/
+  end
+
+  test "tab links do not add empty parameters" do
+    get tasks_url
+
+    assert_select "ul.nav-pills a[href=?]", tasks_path, text: /All/
+    assert_select "ul.nav-pills a[href=?]", tasks_path(status: "completed")
   end
 end
