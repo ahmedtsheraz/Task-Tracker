@@ -43,4 +43,48 @@ class TaskTest < ActiveSupport::TestCase
       task.destroy
     end
   end
+
+  test "defines the allowed statuses once" do
+    assert_equal %w[pending in_progress completed], Task::STATUSES
+  end
+
+  test "accepts every defined status" do
+    Task::STATUSES.each do |status|
+      task = Task.new(title: "Task", status: status, user: users(:ahmed))
+
+      assert task.valid?, "#{status} should be valid"
+    end
+  end
+
+  test "search matches part of a title, ignoring case" do
+    assert_equal [tasks(:rails_task)], Task.search("rails TEST").to_a
+    assert_equal [tasks(:blog_task)], Task.search("blog").to_a
+  end
+
+  test "search returns every task for a blank query" do
+    assert_equal Task.count, Task.search("").count
+    assert_equal Task.count, Task.search(nil).count
+    assert_equal Task.count, Task.search("   ").count
+  end
+
+  test "search treats percent and underscore literally" do
+    assert_empty Task.search("%")
+    assert_empty Task.search("_")
+  end
+
+  test "with_status keeps only tasks with that status" do
+    assert_equal [tasks(:rails_task)], Task.with_status("in_progress").to_a
+    assert_equal [tasks(:blog_task)], Task.with_status("pending").to_a
+  end
+
+  test "with_status ignores a blank or unknown status" do
+    assert_equal Task.count, Task.with_status("").count
+    assert_equal Task.count, Task.with_status(nil).count
+    assert_equal Task.count, Task.with_status("bogus").count
+  end
+
+  test "search and status filter can be combined" do
+    assert_equal [tasks(:rails_task)], Task.search("rails").with_status("in_progress").to_a
+    assert_empty Task.search("rails").with_status("pending")
+  end
 end

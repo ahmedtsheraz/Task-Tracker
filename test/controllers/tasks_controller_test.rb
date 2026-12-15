@@ -147,4 +147,91 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "td[colspan]", count: 0
     assert_select "tbody", text: /No tasks found/, count: 0
   end
+
+  test "task form offers every status with a readable label" do
+    get new_task_url
+
+    assert_select "select[name=?] option", "task[status]", count: Task::STATUSES.size
+    assert_select "select[name=?] option[value=in_progress]", "task[status]", text: "In Progress"
+    assert_select "select[name=?] option[value=pending]", "task[status]", text: "Pending"
+    assert_select "select[name=?] option[value=completed]", "task[status]", text: "Completed"
+  end
+
+  # --- search and filter on the index ---
+
+  test "index lists every task without search params" do
+    get tasks_url
+
+    assert_select "tbody tr", count: Task.count
+  end
+
+  test "index narrows the list by title query" do
+    get tasks_url, params: { query: "blog" }
+
+    assert_select "tbody tr", count: 1
+    assert_select "tbody td", text: tasks(:blog_task).title
+  end
+
+  test "index narrows the list by status" do
+    get tasks_url, params: { status: "in_progress" }
+
+    assert_select "tbody tr", count: 1
+    assert_select "tbody td", text: tasks(:rails_task).title
+  end
+
+  test "index combines query and status" do
+    get tasks_url, params: { query: "rails", status: "pending" }
+
+    assert_response :success
+    assert_select "tbody td", text: tasks(:rails_task).title, count: 0
+  end
+
+  test "index ignores an unknown status" do
+    get tasks_url, params: { status: "bogus" }
+
+    assert_response :success
+    assert_select "tbody tr", count: Task.count
+  end
+
+  # --- search form ---
+
+  test "index renders a GET search form with query and status fields" do
+    get tasks_url
+
+    assert_select "form[action=?][method=get]", tasks_path do
+      assert_select "input[type=search][name=query]"
+      assert_select "select[name=status] option", count: Task::STATUSES.size + 1
+      assert_select "select[name=status] option[value='']", text: "All statuses"
+      assert_select "input[type=submit][value=Search]"
+    end
+  end
+
+  test "search form keeps the submitted values" do
+    get tasks_url, params: { query: "rails", status: "in_progress" }
+
+    assert_select "input[name=query][value=rails]"
+    assert_select "select[name=status] option[selected][value=in_progress]"
+  end
+
+  test "clear link only appears while filtering" do
+    get tasks_url
+    assert_select "a", text: "Clear", count: 0
+
+    get tasks_url, params: { query: "rails" }
+    assert_select "a[href=?]", tasks_path, text: "Clear"
+  end
+
+  test "index says nothing matched when a search finds no tasks" do
+    get tasks_url, params: { query: "zzz-no-such-task" }
+
+    assert_select "tbody td[colspan]", text: "No tasks match your search."
+  end
+
+  test "index keeps the create-your-first-task message when there are no tasks at all" do
+    Task.destroy_all
+
+    get tasks_url
+
+    assert_select "tbody td[colspan]", text: "No tasks found. Create your first task!"
+  end
 end
