@@ -266,4 +266,19 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody td span.text-danger", count: 0
     assert_select "tbody td", text: "20 Nov 2026"
   end
+
+  # --- search bar placement ---
+
+  test "search form sits in the card header above the table" do
+    get tasks_url
+
+    assert_select "div.card > div.card-header form[action=?][method=get]", tasks_path
+    assert_select "div.card-header + div.card-body table"
+  end
+
+  test "search form is not outside the card" do
+    get tasks_url
+
+    assert_select "div.container > form", count: 0
+  end
 end

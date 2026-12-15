@@ -1,6 +1,6 @@
 <%# locals: filtered (true when a query or status is applied) %>
 <%= form_with url: tasks_path, method: :get, local: true,
-              html: { class: "form-inline mb-4" } do |form| %>
+              html: { class: "form-inline" } do |form| %>
   <%= form.search_field :query, value: params[:query],
                         class: "form-control mr-2",
                         placeholder: "Search by title",
