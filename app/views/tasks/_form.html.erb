@@ -31,9 +31,7 @@
   <div class="form-group">
     <%= form.label :status %>
     <%= form.select :status,
-                    [["Pending", "pending"],
-                     ["In Progress", "in_progress"],
-                     ["Completed", "completed"]],
+                    Task::STATUSES.map { |status| [status.titleize, status] },
                     {},
                     class: "form-control" %>
   </div>

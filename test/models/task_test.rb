@@ -43,4 +43,16 @@ class TaskTest < ActiveSupport::TestCase
       task.destroy
     end
   end
+
+  test "defines the allowed statuses once" do
+    assert_equal %w[pending in_progress completed], Task::STATUSES
+  end
+
+  test "accepts every defined status" do
+    Task::STATUSES.each do |status|
+      task = Task.new(title: "Task", status: status, user: users(:ahmed))
+
+      assert task.valid?, "#{status} should be valid"
+    end
+  end
 end

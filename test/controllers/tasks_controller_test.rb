@@ -147,4 +147,13 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "td[colspan]", count: 0
     assert_select "tbody", text: /No tasks found/, count: 0
   end
+
+  test "task form offers every status with a readable label" do
+    get new_task_url
+
+    assert_select "select[name=?] option", "task[status]", count: Task::STATUSES.size
+    assert_select "select[name=?] option[value=in_progress]", "task[status]", text: "In Progress"
+    assert_select "select[name=?] option[value=pending]", "task[status]", text: "Pending"
+    assert_select "select[name=?] option[value=completed]", "task[status]", text: "Completed"
+  end
 end
