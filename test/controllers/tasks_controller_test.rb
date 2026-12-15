@@ -117,7 +117,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
     get tasks_url
 
-    assert_select "tbody td", text: tasks(:rails_task).due_date.to_s
+    assert_select "tbody td", text: "20 Nov 2026"
     assert_select "tbody td", text: "Not set", count: 1
   end
 
@@ -245,5 +245,25 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody a", text: "Show", count: 0
     assert_select "tbody tr:first-child td:first-child a[href=?]",
                   task_path(Task.first), text: Task.first.title
+  end
+
+  # --- due date display ---
+
+  test "index shows overdue dates in red once they have passed" do
+    travel_to Date.new(2026, 12, 15) do
+      get tasks_url
+    end
+
+    assert_select "tbody td span.text-danger", text: "20 Nov 2026"
+    assert_select "tbody td span.text-danger", text: "25 Nov 2026"
+  end
+
+  test "index does not show future dates in red" do
+    travel_to Date.new(2026, 11, 1) do
+      get tasks_url
+    end
+
+    assert_select "tbody td span.text-danger", count: 0
+    assert_select "tbody td", text: "20 Nov 2026"
   end
 end

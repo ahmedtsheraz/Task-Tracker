@@ -87,4 +87,28 @@ class TaskTest < ActiveSupport::TestCase
     assert_equal [tasks(:rails_task)], Task.search("rails").with_status("in_progress").to_a
     assert_empty Task.search("rails").with_status("pending")
   end
+
+  test "a past due date on an unfinished task is overdue" do
+    travel_to Date.new(2026, 12, 15) do
+      assert Task.new(due_date: Date.new(2026, 12, 14), status: "pending").overdue?
+      assert Task.new(due_date: Date.new(2026, 11, 1), status: "in_progress").overdue?
+    end
+  end
+
+  test "a completed task is never overdue" do
+    travel_to Date.new(2026, 12, 15) do
+      assert_not Task.new(due_date: Date.new(2026, 11, 1), status: "completed").overdue?
+    end
+  end
+
+  test "a task due today or later is not overdue" do
+    travel_to Date.new(2026, 12, 15) do
+      assert_not Task.new(due_date: Date.new(2026, 12, 15), status: "pending").overdue?
+      assert_not Task.new(due_date: Date.new(2026, 12, 16), status: "pending").overdue?
+    end
+  end
+
+  test "a task without a due date is not overdue" do
+    assert_not Task.new(due_date: nil, status: "pending").overdue?
+  end
 end
