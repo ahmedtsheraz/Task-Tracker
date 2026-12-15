@@ -107,8 +107,8 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     get tasks_url
 
     assert_select "tbody tr", count: Task.count
-    assert_select "tbody td", text: tasks(:rails_task).title
-    assert_select "tbody td", text: tasks(:blog_task).title
+    assert_select "tbody td a", text: tasks(:rails_task).title
+    assert_select "tbody td a", text: tasks(:blog_task).title
     assert_select "tbody a[href=?]", task_path(tasks(:rails_task)), text: tasks(:rails_task).title
   end
 
@@ -169,21 +169,21 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     get tasks_url, params: { query: "blog" }
 
     assert_select "tbody tr", count: 1
-    assert_select "tbody td", text: tasks(:blog_task).title
+    assert_select "tbody td a", text: tasks(:blog_task).title
   end
 
   test "index narrows the list by status" do
     get tasks_url, params: { status: "in_progress" }
 
     assert_select "tbody tr", count: 1
-    assert_select "tbody td", text: tasks(:rails_task).title
+    assert_select "tbody td a", text: tasks(:rails_task).title
   end
 
   test "index combines query and status" do
     get tasks_url, params: { query: "rails", status: "pending" }
 
     assert_response :success
-    assert_select "tbody td", text: tasks(:rails_task).title, count: 0
+    assert_select "tbody td a", text: tasks(:rails_task).title, count: 0
   end
 
   test "index ignores an unknown status" do
@@ -359,7 +359,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "ul.nav-pills a.active", text: /Pending/, count: 1
     assert_select "tbody tr", count: 1
-    assert_select "tbody td", text: tasks(:blog_task).title
+    assert_select "tbody td a", text: tasks(:blog_task).title
   end
 
   test "an unknown status leaves the All tab active" do
@@ -389,5 +389,40 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "ul.nav-pills a[href=?]", tasks_path, text: /All/
     assert_select "ul.nav-pills a[href=?]", tasks_path(status: "completed")
+  end
+
+  # --- description preview ---
+
+  test "index shows a muted description under the title" do
+    get tasks_url
+
+    assert_select "tbody td small.text-muted", text: tasks(:rails_task).description
+  end
+
+  test "index shortens a long description" do
+    users(:ahmed).tasks.create!(title: "Long one", status: "pending", description: "word " * 40)
+
+    get tasks_url
+
+    assert_select "tbody td small.text-muted", text: /\A.{80}\z/m
+    assert_select "tbody td small.text-muted", text: /\.\.\.\z/
+  end
+
+  test "index shows no description line for a task without one" do
+    Task.where.not(id: tasks(:rails_task).id).destroy_all
+    tasks(:rails_task).update_column(:description, "")
+
+    get tasks_url
+
+    assert_select "tbody td small", count: 0
+  end
+
+  test "index escapes the description" do
+    tasks(:rails_task).update_column(:description, "<script>alert(1)</script>")
+
+    get tasks_url
+
+    assert_select "tbody td script", count: 0
+    assert_includes response.body, "&lt;script&gt;alert(1)&lt;/script&gt;"
   end
 end

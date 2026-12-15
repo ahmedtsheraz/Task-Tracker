@@ -10,7 +10,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h2", "My Tasks"
-    assert_select "td", text: tasks(:rails_task).title
+    assert_select "td a", text: tasks(:rails_task).title
   end
 
   test "should show empty message when user has no tasks" do
@@ -35,8 +35,8 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get tasks_user_url(users(:ahmed))
 
     assert_select "tbody tr", count: users(:ahmed).tasks.count
-    assert_select "tbody td", text: tasks(:rails_task).title
-    assert_select "tbody td", text: tasks(:blog_task).title, count: 0
+    assert_select "tbody td a", text: tasks(:rails_task).title
+    assert_select "tbody td a", text: tasks(:blog_task).title, count: 0
   end
 
   test "my tasks rows link the title and include edit and delete actions" do
@@ -99,5 +99,11 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "thead th", text: "Owner", count: 0
     assert_select "span.avatar-sm", count: 0
+  end
+
+  test "my tasks shows the description preview" do
+    get tasks_user_url(users(:ahmed))
+
+    assert_select "tbody td small.text-muted", text: tasks(:rails_task).description
   end
 end
