@@ -156,4 +156,40 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name=?] option[value=pending]", "task[status]", text: "Pending"
     assert_select "select[name=?] option[value=completed]", "task[status]", text: "Completed"
   end
+
+  # --- search and filter on the index ---
+
+  test "index lists every task without search params" do
+    get tasks_url
+
+    assert_select "tbody tr", count: Task.count
+  end
+
+  test "index narrows the list by title query" do
+    get tasks_url, params: { query: "blog" }
+
+    assert_select "tbody tr", count: 1
+    assert_select "tbody td", text: tasks(:blog_task).title
+  end
+
+  test "index narrows the list by status" do
+    get tasks_url, params: { status: "in_progress" }
+
+    assert_select "tbody tr", count: 1
+    assert_select "tbody td", text: tasks(:rails_task).title
+  end
+
+  test "index combines query and status" do
+    get tasks_url, params: { query: "rails", status: "pending" }
+
+    assert_response :success
+    assert_select "tbody td", text: tasks(:rails_task).title, count: 0
+  end
+
+  test "index ignores an unknown status" do
+    get tasks_url, params: { status: "bogus" }
+
+    assert_response :success
+    assert_select "tbody tr", count: Task.count
+  end
 end
