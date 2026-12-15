@@ -111,4 +111,34 @@ class TaskTest < ActiveSupport::TestCase
   test "a task without a due date is not overdue" do
     assert_not Task.new(due_date: nil, status: "pending").overdue?
   end
+
+  test "sorted_by orders by title in both directions" do
+    assert_equal [tasks(:blog_task), tasks(:rails_task)], Task.sorted_by("title", "asc").to_a
+    assert_equal [tasks(:rails_task), tasks(:blog_task)], Task.sorted_by("title", "desc").to_a
+  end
+
+  test "sorted_by orders by due date in both directions" do
+    assert_equal [tasks(:rails_task), tasks(:blog_task)], Task.sorted_by("due_date", "asc").to_a
+    assert_equal [tasks(:blog_task), tasks(:rails_task)], Task.sorted_by("due_date", "desc").to_a
+  end
+
+  test "sorted_by puts tasks without a due date last in both directions" do
+    undated = users(:ahmed).tasks.create!(title: "Undated", status: "pending", due_date: nil)
+
+    assert_equal undated, Task.sorted_by("due_date", "asc").last
+    assert_equal undated, Task.sorted_by("due_date", "desc").last
+  end
+
+  test "sorted_by orders by status" do
+    assert_equal %w[in_progress pending], Task.sorted_by("status", "asc").map(&:status)
+  end
+
+  test "sorted_by ignores an unknown column" do
+    assert_equal Task.count, Task.sorted_by("title; DROP TABLE tasks", "asc").to_a.size
+    assert_equal Task.count, Task.sorted_by(nil, "asc").to_a.size
+  end
+
+  test "sorted_by treats an unknown direction as ascending" do
+    assert_equal Task.sorted_by("title", "asc").to_a, Task.sorted_by("title", "sideways").to_a
+  end
 end

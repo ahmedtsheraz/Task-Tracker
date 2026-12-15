@@ -11,8 +11,8 @@
 
   <div class="card shadow-sm">
     <div class="card-header bg-white py-3">
-      <%= render "tasks/search_form", filtered: filtered, status: @status %>
-      <%= render "tasks/status_tabs", counts: @status_counts, status: @status %>
+      <%= render "tasks/search_form", filtered: filtered, status: @status, sort: @sort, direction: @direction %>
+      <%= render "tasks/status_tabs", counts: @status_counts, status: @status, sort: @sort, direction: @direction %>
     </div>
 
     <div class="card-body">
@@ -22,10 +22,16 @@
 
           <thead>
             <tr>
-              <th>Title</th>
+              <th aria-sort="<%= @sort == "title" ? (@direction == "asc" ? "ascending" : "descending") : "none" %>">
+                <%= sort_link("Title", "title", @sort, @direction) %>
+              </th>
               <th>Owner</th>
-              <th>Status</th>
-              <th>Due Date</th>
+              <th aria-sort="<%= @sort == "status" ? (@direction == "asc" ? "ascending" : "descending") : "none" %>">
+                <%= sort_link("Status", "status", @sort, @direction) %>
+              </th>
+              <th aria-sort="<%= @sort == "due_date" ? (@direction == "asc" ? "ascending" : "descending") : "none" %>">
+                <%= sort_link("Due Date", "due_date", @sort, @direction) %>
+              </th>
             </tr>
           </thead>
 
