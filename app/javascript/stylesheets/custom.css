@@ -113,3 +113,16 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+/* ==========================
+   Status tabs
+   ========================== */
+
+.nav-pills .nav-link {
+  color: var(--tt-navy);
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--tt-navy);
+  color: var(--tt-white);
+}
