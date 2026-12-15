@@ -9,9 +9,11 @@
 
   <% filtered = params[:query].present? || params[:status].present? %>
 
-  <%= render "tasks/search_form", filtered: filtered %>
-
   <div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+      <%= render "tasks/search_form", filtered: filtered %>
+    </div>
+
     <div class="card-body">
 
       <div class="table-responsive">
