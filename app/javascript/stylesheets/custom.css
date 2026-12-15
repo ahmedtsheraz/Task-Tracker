@@ -78,9 +78,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .table thead th {
-  background-color: var(--tt-navy);
-  color: var(--tt-white);
-  border-color: var(--tt-navy);
+  background-color: #f4f6f9;
+  color: #5b6676;
+  border-top: 0;
+  border-bottom: 2px solid var(--tt-grey);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 /* ==========================
