@@ -1,6 +1,9 @@
 <tr>
   <td class="align-middle">
     <%= link_to task.title, task_path(task), class: "font-weight-bold text-dark" %>
+    <% if task.description.present? %>
+      <small class="d-block text-muted"><%= truncate(task.description, length: 80) %></small>
+    <% end %>
   </td>
 
   <% if local_assigns[:show_owner] %>
