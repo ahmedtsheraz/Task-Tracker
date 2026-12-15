@@ -281,4 +281,32 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "div.container > form", count: 0
   end
+
+  # --- task count footer ---
+
+  test "index shows how many tasks are listed" do
+    get tasks_url
+
+    assert_select "div.card-footer", text: /\A\s*#{Task.count} tasks\s*\z/
+  end
+
+  test "index uses the singular for one task" do
+    Task.where.not(id: tasks(:rails_task).id).destroy_all
+
+    get tasks_url
+
+    assert_select "div.card-footer", text: /\A\s*1 task\s*\z/
+  end
+
+  test "index shows matches out of the total while filtering" do
+    get tasks_url, params: { query: "blog" }
+
+    assert_select "div.card-footer", text: /\A\s*1 of #{Task.count} tasks\s*\z/
+  end
+
+  test "index shows no count when nothing is listed" do
+    get tasks_url, params: { query: "zzz-no-such-task" }
+
+    assert_select "div.card-footer", count: 0
+  end
 end
