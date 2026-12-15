@@ -35,6 +35,16 @@
       </div>
 
     </div>
+
+    <% if @tasks.any? %>
+      <div class="card-footer bg-white text-muted small">
+        <% if filtered %>
+          <%= @tasks.size %> of <%= pluralize(Task.count, "task") %>
+        <% else %>
+          <%= pluralize(@tasks.size, "task") %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 
 </div>
